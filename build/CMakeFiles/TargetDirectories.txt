@@ -1,0 +1,3 @@
+/home/oskrp/Documents/RobotPiesC++/build/CMakeFiles/lk_motor_cpp.dir
+/home/oskrp/Documents/RobotPiesC++/build/CMakeFiles/edit_cache.dir
+/home/oskrp/Documents/RobotPiesC++/build/CMakeFiles/rebuild_cache.dir

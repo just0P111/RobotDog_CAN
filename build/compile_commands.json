@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/home/oskrp/Documents/RobotPiesC++/build",
+  "command": "/usr/bin/g++ -Dlk_motor_cpp_EXPORTS -isystem /usr/include/python3.14 -g -std=gnu++17 -fPIC -fvisibility=hidden -o CMakeFiles/lk_motor_cpp.dir/can_config.cpp.o -c /home/oskrp/Documents/RobotPiesC++/can_config.cpp",
+  "file": "/home/oskrp/Documents/RobotPiesC++/can_config.cpp",
+  "output": "CMakeFiles/lk_motor_cpp.dir/can_config.cpp.o"
+}
+]
