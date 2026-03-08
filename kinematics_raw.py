@@ -1,21 +1,14 @@
 import numpy as np
 from math import pi, sin, cos, sqrt, atan2, acos
-
-# ==========================================
-# 1. Robot Parameters & Dimensions
-# ==========================================
-l1 = 30   # Coxa length
-l2 = 30   # Femur offset
-l3 = 80   # Femur length
-l4 = 80   # Tibia length
-
-L = 120   # Body Length
-W = 90    # Body Width
+from config import l1, l2, l3, l4, L, W, body_rot, body_pos
+from fw_kinematics import position_test
 
 sHp = sin(pi/2)
 cHp = cos(pi/2)
 Lo = np.array([0, 0, 0, 1])
 
+Lp = np.array((4, 4))
+"""
 # Target points for the 4 feet [x, y, z, 1]
 Lp = np.array([
     [40, -130, 60, 1],   # LF
@@ -23,7 +16,7 @@ Lp = np.array([
     [-60, -130, 60, 1],  # LB
     [-60, -130, -60, 1]  # RB
 ])
-
+"""
 # ==========================================
 # 2. Kinematics Functions
 # ==========================================
@@ -138,13 +131,14 @@ def calcRobotKinematics(Lp, angles, center):
 # 3. Execution & Results
 # ==========================================
 
-# Roll (omega), Pitch (phi), Yaw (psi) | X, Y, Z translation
-results = calcRobotKinematics(Lp, angles=(0.0, 0, 0), center=(0, 0, 0))
+# Top-level execution removed to avoid referencing `results` before it's defined;
+# use the guarded __main__ block below to compute and print results.
 
-labels = ["LF", "RF", "LB", "RB"]       
-"""
-print("\n=== LEG JOINT ANGLES (Degrees) ===")
-for leg_name, leg_data in results["legs"].items():
-    angles_deg = [round(a * (180/pi), 2) for a in leg_data["angles"]]
-    print(f"{leg_name}: Theta1={angles_deg[0]}°, Theta2={angles_deg[1]}°, Theta3={angles_deg[2]}°")
-"""
+if __name__ == "__main__":
+    Lp = position_test()  # Get foot positions from the forward kinematics test
+    results = calcRobotKinematics(Lp, angles=body_rot, center=body_pos)
+    labels = ["LF", "RF", "LB", "RB"]
+    print("\n=== LEG JOINT ANGLES (Degrees) ===")
+    for leg_name, leg_data in results["legs"].items():
+        angles_deg = [round(a * (180/pi), 2) for a in leg_data["angles"]]
+        print(f"{leg_name}: Theta1={angles_deg[0]}°, Theta2={angles_deg[1]}°, Theta3={angles_deg[2]}°")

@@ -132,6 +132,21 @@ class Leg:
     def disable_all(self):
         for j in self.joints: 
             j.disable()
+    
+        # Dodaj to do klasy Leg w swoim kodzie
+    def update_joint_angles(self):
+        """Odświeża aktualne kąty dla wszystkich stawów w nodze."""
+        for joint in self.joints:
+            joint.request_angle()
+    
+        # Krótki czas na odebranie ramek z magistrali
+        time.sleep(0.01) 
+    
+        # Zakładając, że process_feedback jest wywoływany w głównej pętli 
+        # lub osobnym wątku nasłuchującym.
+        print(f"[{self.name}] Hip: {self.hip.current_angle}°, "
+            f"Thigh: {self.thigh.current_angle}°, "
+            f"Calf: {self.calf.current_angle}°")
 
 class RobotDog:
     def __init__(self, interface='socketcan', channel='can0'):
