@@ -68,16 +68,16 @@ def calculate_fk(angles_dict, body_rot, body_pos):
     body_rot:    (omega, phi, psi)
     body_pos:    (xm, ym, zm)
     """
-    omega, phi, psi = body_rot
-    xm, ym, zm = body_pos
+    pitch, roll, yaw = body_rot
+    x, y, z = body_pos
 
     # Macierze rotacji i translacji ciała
-    Rx = np.array([[1, 0, 0, 0], [0, cos(omega), -sin(omega), 0], [0, sin(omega), cos(omega), 0], [0, 0, 0, 1]])
-    Ry = np.array([[cos(phi), 0, sin(phi), 0], [0, 1, 0, 0], [-sin(phi), 0, cos(phi), 0], [0, 0, 0, 1]])
-    Rz = np.array([[cos(psi), -sin(psi), 0, 0], [sin(psi), cos(psi), 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
+    Rx = np.array([[1, 0, 0, 0], [0, cos(roll), -sin(roll), 0], [0, sin(roll), cos(roll), 0], [0, 0, 0, 1]])
+    Ry = np.array([[cos(pitch), 0, sin(pitch), 0], [0, 1, 0, 0], [-sin(pitch), 0, cos(pitch), 0], [0, 0, 0, 1]])
+    Rz = np.array([[cos(yaw), -sin(yaw), 0, 0], [sin(yaw), cos(yaw), 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
     
     Rxyz = Rx @ Ry @ Rz
-    T = np.array([[0,0,0,xm], [0,0,0,ym], [0,0,0,zm], [0,0,0,0]])
+    T = np.array([[0,0,0,x], [0,0,0,y], [0,0,0,z], [0,0,0,0]])
     Tm = T + Rxyz
 
     sHp, cHp = sin(pi/2), cos(pi/2)
@@ -123,10 +123,10 @@ def calculate_fk(angles_dict, body_rot, body_pos):
 def position_test():
     # Convert your intended degrees into radians for the math functions
     angles = {
-        'LF': [math.radians(-45.0), math.radians(45.0), math.radians(-45.0)],
-        'RF': [math.radians(45.0),  math.radians(45.0), math.radians(-45.0)],
-        'LB': [math.radians(-45.0), math.radians(45.0), math.radians(-45.0)],
-        'RB': [math.radians(45.0),  math.radians(45.0), math.radians(-45.0)]
+        'LF': [math.radians(0.0), math.radians(45.0), math.radians(-45.0)],
+        'RF': [math.radians(23.0),  math.radians(45.0), math.radians(-45.0)],
+        'LB': [math.radians(0.0), math.radians(10.0), math.radians(-10.0)],
+        'RB': [math.radians(0.0),  math.radians(45.0), math.radians(7.0)]
     }
     #angles = check_robot_posture(dog)
     Lp = calculate_fk(angles, body_rot=(0.0, 0.0, 0.0), body_pos=(0.0, 0.0, 0.0))

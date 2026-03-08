@@ -20,36 +20,49 @@ Lp = np.array([
 # ==========================================
 # 2. Kinematics Functions
 # ==========================================
-def bodyIK(omega, phi, psi, xm, ym, zm):
+def bodyIK(body_rot, body_pos):
     """Calculates transformation matrices for the 4 leg mounts based on body rotation/translation"""
+    
+    # EXPLICIT UNPACKING: Define your exact order here. 
+    # Example: (Pitch, Roll, Yaw)
+    pitch, roll, yaw = body_rot  
+    x, y, z = body_pos           
+
+    # Roll is always the X-axis rotation
     Rx = np.array([
         [1, 0, 0, 0],
-        [0, cos(omega), -sin(omega), 0],
-        [0, sin(omega), cos(omega), 0],
+        [0, cos(roll), -sin(roll), 0],
+        [0, sin(roll), cos(roll), 0],
         [0, 0, 0, 1]
     ])
+    
+    # Pitch is always the Y-axis rotation
     Ry = np.array([
-        [cos(phi), 0, sin(phi), 0],
+        [cos(pitch), 0, sin(pitch), 0],
         [0, 1, 0, 0],
-        [-sin(phi), 0, cos(phi), 0],
+        [-sin(pitch), 0, cos(pitch), 0],
         [0, 0, 0, 1]
     ])
+    
+    # Yaw is always the Z-axis rotation
     Rz = np.array([
-        [cos(psi), -sin(psi), 0, 0],
-        [sin(psi), cos(psi), 0, 0],
+        [cos(yaw), -sin(yaw), 0, 0],
+        [sin(yaw), cos(yaw), 0, 0],
         [0, 0, 1, 0],
         [0, 0, 0, 1]
     ])
+    
     Rxyz = Rx @ Ry @ Rz
 
-    T = np.array([[0,0,0,xm], [0,0,0,ym], [0,0,0,zm], [0,0,0,0]])
+    # Use the unpacked x, y, z
+    T = np.array([[0,0,0,x], [0,0,0,y], [0,0,0,z], [0,0,0,0]])
     Tm = T + Rxyz
 
     return [
-        Tm @ np.array([[cHp, 0, sHp, L/2], [0, 1, 0, 0], [-sHp, 0, cHp, W/2], [0, 0, 0, 1]]),   # Left Front
-        Tm @ np.array([[cHp, 0, sHp, L/2], [0, 1, 0, 0], [-sHp, 0, cHp, -W/2], [0, 0, 0, 1]]),  # Right Front
-        Tm @ np.array([[cHp, 0, sHp, -L/2], [0, 1, 0, 0], [-sHp, 0, cHp, W/2], [0, 0, 0, 1]]),  # Left Back
-        Tm @ np.array([[cHp, 0, sHp, -L/2], [0, 1, 0, 0], [-sHp, 0, cHp, -W/2], [0, 0, 0, 1]])  # Right Back
+        Tm @ np.array([[cHp, 0, sHp, L/2], [0, 1, 0, 0], [-sHp, 0, cHp, W/2], [0, 0, 0, 1]]),   # LF
+        Tm @ np.array([[cHp, 0, sHp, L/2], [0, 1, 0, 0], [-sHp, 0, cHp, -W/2], [0, 0, 0, 1]]),  # RF
+        Tm @ np.array([[cHp, 0, sHp, -L/2], [0, 1, 0, 0], [-sHp, 0, cHp, W/2], [0, 0, 0, 1]]),  # LB
+        Tm @ np.array([[cHp, 0, sHp, -L/2], [0, 1, 0, 0], [-sHp, 0, cHp, -W/2], [0, 0, 0, 1]])  # RB
     ]
 
 def legIK(point):
@@ -66,7 +79,7 @@ def legIK(point):
     D = (H**2 - l3**2 - l4**2) / (2 * l3 * l4)
     D = max(-1.0, min(1.0, D)) 
     
-    theta3 = acos(D) 
+    theta3 = -acos(D) 
     theta2 = atan2(z, G) - atan2(l4 * sin(theta3), l3 + l4 * cos(theta3))
     
     return (theta1, theta2, theta3)
@@ -107,7 +120,7 @@ def calcRobotKinematics(Lp, angles, center):
     xm, ym, zm = center
 
     # 1. Calculate body position matrices
-    Tlf, Trf, Tlb, Trb = bodyIK(omega, phi, psi, xm, ym, zm)
+    Tlf, Trf, Tlb, Trb = bodyIK(angles, center)
     
     # 2. Calculate the main body chassis corners
     FP = [0, 0, 0, 1]
